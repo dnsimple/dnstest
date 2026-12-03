@@ -216,7 +216,7 @@ send_request(Qname, Qtype, Additional, Transport) ->
     },
     case Transport of
         udp -> send_udp_query(Message, host(), port());
-        tcp -> send_tcp_query(Message, host(), port())
+        tcp -> send_tcp_query(Message, host(), tcp_port())
     end.
 
 % Test expected answers against actual answers.
@@ -457,6 +457,13 @@ port() ->
     case application:get_env(dnstest, port) of
         {ok, Port} -> Port;
         _ -> ?DEFAULT_PORT
+    end.
+
+% A server listening on port 0 gets a different port for each transport.
+tcp_port() ->
+    case application:get_env(dnstest, tcp_port) of
+        {ok, Port} -> Port;
+        _ -> port()
     end.
 
 parse_address(Address) when is_list(Address) ->
